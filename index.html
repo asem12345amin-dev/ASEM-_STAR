@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASEM STAR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#eef3fb;color:#15243a}
+header{background:#123d78;color:white;padding:20px 16px;text-align:center}
+main{max-width:650px;margin:18px auto;padding:14px}
+.card{background:white;border-radius:18px;padding:18px;box-shadow:0 5px 20px #102b5015}
+h2{margin-top:0;color:#123d78}.hint{color:#52647b;font-size:14px;line-height:1.7}
+#chat{height:48vh;min-height:260px;overflow:auto;background:#f5f8fd;border-radius:14px;padding:12px;margin:14px 0}
+.msg{padding:11px 13px;border-radius:13px;margin:8px 0;line-height:1.65;white-space:pre-wrap}
+.user{background:#dceaff;margin-left:12%}.bot{background:#e5f4e9;margin-right:12%}
+form{display:flex;gap:8px}input{min-width:0;flex:1;padding:13px;border:1px solid #c7d2e1;border-radius:12px;font-size:16px}
+button{border:0;border-radius:12px;background:#1454a0;color:white;padding:12px 17px;font-size:16px}
+button:disabled{opacity:.55}footer{text-align:center;color:#64748b;font-size:12px;margin-top:16px}
+</style>
+</head>
+<body>
+<header><h1>ASEM STAR ⭐</h1><div>المساعد الذكي</div></header>
+<main><section class="card">
+<h2>اسأل المساعد</h2>
+<p class="hint">اكتب سؤالك، وستظهر الإجابة هنا داخل التطبيق. يلزم إعداد الخادم الآمن أولاً حتى تعمل الإجابات الحقيقية.</p>
+<div id="chat" aria-live="polite"><div class="msg bot">مرحباً! أنا مساعد ASEM STAR. اكتب سؤالك للبدء.</div></div>
+<form id="form"><input id="question" placeholder="اكتب سؤالك هنا..." autocomplete="off" required><button id="send">إرسال</button></form>
+<p class="hint" id="status">حالة الاتصال: لم يتم إعداد الخادم بعد.</p>
+</section><footer>ASEM STAR — نسخة تجريبية قابلة للربط بخادم آمن</footer></main>
+<script>
+/*
+  بعد نشر الخادم، ضع عنوانه هنا، مثال:
+  const API_URL = "https://your-worker.example.com/chat";
+*/
+const API_URL = "";
+const form=document.getElementById("form"), input=document.getElementById("question");
+const chat=document.getElementById("chat"), send=document.getElementById("send"), status=document.getElementById("status");
+function bubble(text,kind){const el=document.createElement("div");el.className="msg "+kind;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();const q=input.value.trim();if(!q)return;
+ bubble(q,"user");input.value="";
+ if(!API_URL){bubble("واجهة التطبيق جاهزة، لكن الخادم الآمن لم يُربط بعد. بعد إعداد الخادم ووضع عنوانه في إعدادات التطبيق ستظهر الإجابة هنا.","bot");return;}
+ send.disabled=true;status.textContent="جارٍ الحصول على الإجابة...";
+ try{
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر الاتصال");
+  bubble(data.reply||"لم تصل إجابة.","bot");status.textContent="متصل";
+ }catch(err){bubble("تعذر الحصول على الإجابة. تحقق من اتصال الإنترنت وإعداد الخادم.","bot");status.textContent="تعذر الاتصال بالخادم";}
+ finally{send.disabled=false;input.focus();}
+});
+</script>
+</body></html>
